@@ -3,18 +3,21 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Product;
-use Barryvdh\DomPDF\Facade\Pdf; // require barryvdh/laravel-dompdf if not installed
+use App\Models\ProductCategory;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ProductsExport;
-use App\Models\ProductCategories;
+use Barryvdh\DomPDF\Facade\Pdf;
+
 
 
 class ProductViewController extends Controller
 {
     public function index(Request $request, $categoryId = null)
     {
+        $this->authorize('view', Product::class);
+       
         $search = $request->input('search');
 
         $products = Product::with('category')
@@ -27,7 +30,7 @@ class ProductViewController extends Controller
             })
             ->paginate(10);
 
-        $productCategories = ProductCategories::all();
+        $productCategories = ProductCategory::all();
 
         return view('superadmin.viewproduct.viewProduct', compact('products', 'productCategories', 'categoryId', 'search'));
     }   
