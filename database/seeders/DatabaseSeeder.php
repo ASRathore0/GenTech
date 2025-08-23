@@ -16,8 +16,9 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             PermissionSeeder::class,
             ProductCategorySeeder::class,
-            ProductSeeder::class, 
-            DepartmentSeeder::class
+            ProductSeeder::class,
+            DepartmentSeeder::class,
+            ReceivedReportsSeeder::class,
         ]);
     }
 }

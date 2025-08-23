@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CalibrationController;
 use App\Http\Controllers\ISCodeController;
@@ -23,20 +22,18 @@ use App\Http\Controllers\SuperAdmin\PurchaseListController;
 use App\Http\Controllers\SuperAdmin\PurchaseAddController;
 use App\Http\Controllers\SuperAdmin\ShowBookingController;
 use App\Http\Controllers\SuperAdmin\IsCodesController;
-
 use App\Http\Controllers\SuperAdmin\LeaveController;
+use App\Http\Controllers\SuperAdmin\DepartmentController;
+use App\Http\Controllers\SuperAdmin\LabAnalystController;
+use App\Http\Controllers\SuperAdmin\ReportingController;
 
 use App\Http\Controllers\Product\ProductCategoryController;
 use App\Http\Controllers\Product\ProductStockEntryController;
-
-use App\Http\Controllers\Department\DepartmentController;
-
 
 use App\Http\Controllers\Attachments\ProfileController; 
 use App\Http\Controllers\Attachments\ApprovalController; 
 use App\Http\Controllers\Attachments\ImportantLetterController; 
 use App\Http\Controllers\Attachments\DocumentController; 
-
 
 // =======================
 // Super Admin Login Routes
@@ -46,7 +43,6 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
     Route::post('login', [LoginController::class, 'login'])->name('login.submit');
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 });
-
 
 // ==============================
 // Super Admin Protected Routes
@@ -69,21 +65,16 @@ Route::middleware(['multi_auth:web,admin'])->prefix('superadmin')->name('superad
             Route::get('{role}', [RoleAndPermissionController::class, 'show'])->name('show');
     });
 
-
     // User Management
     Route::prefix('users')
         ->name('users.')
         ->group(function () {
             Route::get('/list', [UserController::class, 'index'])->name('index');
             Route::get('create', [UserController::class, 'create'])->name('create');
-            
             Route::post('/', [UserController::class, 'store'])->name('store');
-
             Route::put('{user}', [UserController::class, 'update'])->name('update');
             Route::put('users/{user}/permissions', [UserController::class, 'updatePermissions'])->name('updatePermissions'); 
-
             Route::delete('{user}', [UserController::class, 'destroy'])->name('destroy');
-
     });
 
     // Booking Management
@@ -98,97 +89,97 @@ Route::middleware(['multi_auth:web,admin'])->prefix('superadmin')->name('superad
             Route::get('/get-job-orders', [BookingController::class, 'getJobOrders'])->name('get.job.orders');
             Route::get('/labAnalyst', [BookingController::class, 'getLabAnalyst'])->name('get.labAnalyst');
             Route::get('/marketingCodes', [BookingController::class, 'getMarketingPerson'])->name('get.marketingCodes');
-            
             Route::get('/users/role/{roleSlug}', [UserController::class, 'getUsersByRole'])->name('get.userByRole');
     });
 
-
-    //Product 
-     Route::prefix('products')
-        ->name('products.')
-        ->group(function () {
-        
-            Route::get('/', [ProductController::class, 'index'])->name('addProduct');
-            Route::post('/', [ProductController::class, 'store'])->name('store');
-            
-            // Update existing product
-            Route::put('/{product}', [ProductController::class, 'update'])->name('update');
-
-            // Delete product
-            Route::delete('/{product}', [ProductController::class, 'destroy'])->name('destroy');
-        
+    // Products
+    Route::prefix('products')->name('products.')->group(function () {
+        Route::get('/', [ProductController::class, 'index'])->name('addProduct');
+        Route::post('/', [ProductController::class, 'store'])->name('store');
+        Route::put('/{product}', [ProductController::class, 'update'])->name('update');
+        Route::delete('/{product}', [ProductController::class, 'destroy'])->name('destroy');
     });
 
-    //Product 
-     Route::prefix('viewproduct')->name('viewproduct.')->group(function () {
+    // View Products
+    Route::prefix('viewproduct')->name('viewproduct.')->group(function () {
         Route::get('/{categoryId?}', [ProductViewController::class, 'index'])->name('viewProduct');
     });
 
-        // Categories 
-        
-            
-        Route::resource('categories', ProductCategoryController::class);
-        Route::resource('productStockEntry', ProductStockEntryController::class);
-        Route::resource('departments', DepartmentController::class);
-        Route::resource('profiles', ProfileController::class);
-        Route::resource('approvals', ApprovalController::class);
-        Route::resource('importantLetter', ImportantLetterController::class);
-        Route::resource('documents', DocumentController::class);
-        Route::resource('calibrations', CalibrationController::class);
-        Route::resource('iscodes', ISCodeController::class);
+    // Resources
+    Route::resource('categories', ProductCategoryController::class);
+    Route::resource('productStockEntry', ProductStockEntryController::class);
+    Route::resource('departments', DepartmentController::class);
+    Route::resource('profiles', ProfileController::class);
+    Route::resource('approvals', ApprovalController::class);
+    Route::resource('importantLetter', ImportantLetterController::class);
+    Route::resource('documents', DocumentController::class);
+    Route::resource('calibrations', CalibrationController::class);
+    Route::resource('iscodes', ISCodeController::class);
 
+    // Store
+    Route::prefix('store')->name('store.')->group(function () {
+        Route::get('/', [StoreController::class, 'index'])->name('Store');
+    });
 
-        // Store
-        Route::prefix('store')->name('store.')->group(function () {
-            Route::get('/', [StoreController::class, 'index'])->name('Store');
-        });
+    // Supplier
+    Route::prefix('supplier')->name('supplier.')->group(function () {
+        Route::get('/', [SupplierController::class, 'index'])->name('Supplier');
+    });
 
-        // Supplier 
-        Route::prefix('supplier')->name('supplier.')->group(function () {
-            Route::get('/', [SupplierController::class, 'index'])->name('Supplier');
-        });
+    // Unit
+    Route::prefix('unit')->name('unit.')->group(function () {
+        Route::get('/', [UnitController::class, 'index'])->name('Unit');
+    });
 
-        // Supplier 
-        Route::prefix('unit')->name('unit.')->group(function () {
-            Route::get('/', [UnitController::class, 'index'])->name('Unit');
-        });
+    // Issue
+    Route::prefix('issue')->name('issue.')->group(function () {
+        Route::get('/', [IssueController::class, 'index'])->name('Issue');
+    });
 
-        // Supplier 
-        Route::prefix('issue')->name('issue.')->group(function () {
-            Route::get('/', [IssueController::class, 'index'])->name('Issue');
-        });
+    // Issue View
+    Route::prefix('issueview')->name('issueview.')->group(function () {
+        Route::get('/', [IssueViewController::class, 'index'])->name('issueView');
+    });
 
-        // Supplier 
-        Route::prefix('issueview')->name('issueview.')->group(function () {
-            Route::get('/', [IssueViewController::class, 'index'])->name('issueView');
-        });
+    // Purchase List
+    Route::prefix('purchaselist')->name('purchaselist.')->group(function () {
+        Route::get('/', [PurchaseListController::class, 'index'])->name('purchaseList');
+    });
 
-         // Purchase List 
-        Route::prefix('purchaselist')->name('purchaselist.')->group(function () {
-            Route::get('/', [PurchaseListController::class, 'index'])->name('purchaseList');
-        });
+    // Purchase Add
+    Route::prefix('purchaseadd')->name('purchaseadd.')->group(function () {
+        Route::get('/', [PurchaseAddController::class, 'index'])->name('purchaseAdd');
+    });
 
-         // Purchase List 
-        Route::prefix('purchaseadd')->name('purchaseadd.')->group(function () {
-            Route::get('/', [PurchaseAddController::class, 'index'])->name('purchaseAdd');
-        });
+    // Show Booking
+    Route::prefix('showbooking')->name('showbooking.')->group(function () {
+        Route::get('/', [ShowBookingController::class, 'index'])->name('showBooking');
+    });
 
-         // ShowBooking List 
-        Route::prefix('showbooking')->name('showbooking.')->group(function () {
-            Route::get('/', [ShowBookingController::class, 'index'])->name('showBooking');
-        });
+    // Department
+    Route::prefix('department')->name('department.')->group(function () {
+        Route::get('/', [DepartmentController::class, 'index'])->name('Department');
+    });
 
-         // ShowBooking List 
-        Route::prefix('department')->name('department.')->group(function () {
-            Route::get('/', [DepartmentController::class, 'index'])->name('Department');
-        });
-       
-        
-        
-        // Caqlibration List 
-        Route::prefix('leaves')->name('leave.')->group(function () {
-            Route::get('/', [LeaveController::class, 'index'])->name('Leave');
-        });
+    // Leaves
+    Route::prefix('leaves')->name('leave.')->group(function () {
+        Route::get('/', [LeaveController::class, 'index'])->name('Leave');
+    });
+
+    // Lab Analysts
+    Route::prefix('lab-analysts')->name('labanalysts.')->group(function () {
+        Route::get('/', [LabAnalystController::class, 'index'])->name('index');
+        Route::get('/view', [LabAnalystController::class, 'view'])->name('view');
+        Route::get('/render', [LabAnalystController::class, 'render'])->name('render');
+        Route::get('/preview', [LabAnalystController::class, 'preview'])->name('preview');
+        Route::get('/pdf', [LabAnalystController::class, 'pdf'])->name('pdf');
+        Route::post('/save', [LabAnalystController::class, 'save'])->name('save');
+    });
+
+    // Reporting
+    Route::prefix('reporting')->name('reporting.')->group(function () {
+        Route::get('/received', [ReportingController::class, 'received'])->name('received');
+        Route::post('/receive/{item}', [ReportingController::class, 'receiveOne'])->name('receive');
+        Route::post('/receive-all', [ReportingController::class, 'receiveAll'])->name('receiveAll');
+    });
 });
-
-
